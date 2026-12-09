@@ -4,6 +4,7 @@
   "private": true,
   "description": "ACE Studio — a drag-and-drop editor for the documents agentic AI work is written in, with templates for eight layers: Prompt, Context, Harness, Loop, Graph, Fleet, Organisation and Holding.",
   "homepage": "https://www.oursharedcode.com/ace-studio",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "https://github.com/oursharedcode/ace-studio.git"

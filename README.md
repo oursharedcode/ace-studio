@@ -164,3 +164,9 @@ Renaming the repo changes the URL.
 | ------------- | --------------------------------------------------------------------- |
 | `*.prompt`    | JSON `{ version, exportedAt, wordCount, text }`                        |
 | `blocks.json` | JSON `{ version, exportedAt, blocks: [{label, emoji, color, text}] }` |
+
+## Licence
+
+The code is released under the [MIT licence](./LICENSE). That covers
+everything in this repository except the prose under the studio in
+`index.html`, which is © 2026 OurSharedCode, all rights reserved.
