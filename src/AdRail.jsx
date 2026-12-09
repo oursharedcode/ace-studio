@@ -1,10 +1,15 @@
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { CONFIG } from "./config";
-import VisitorMap from "./VisitorMap";
 
-// ─── Right-hand rail: Google AdSense (top ~2/3) + visitor map (bottom) ───────
-// Both widgets are injected at runtime from CONFIG; with no IDs configured the
-// rail renders neutral placeholders so the layout is stable either way.
+// ─── Right-hand rail: Google AdSense ─────────────────────────────────────────
+// The rail exists only once both IDs are set in src/config.js. Until then it
+// renders nothing, the studio takes the full width, and the page loads no ad
+// code: an empty "Ad space" box looked like an unfinished site on the one page
+// AdSense had just reviewed. Once the IDs are set, the rail takes the right
+// third again and the studio narrows to two thirds. The visitor map no longer
+// lives here; it is in the prose under the studio (src/VisitorMap.jsx).
+
+const adsConfigured = Boolean(CONFIG.adsenseClient && CONFIG.adsenseSlot);
 
 const railStyle = {
   flex: "0 0 33.3333%",
@@ -28,34 +33,8 @@ const labelStyle = {
   flexShrink: 0,
 };
 
-function Placeholder({ children }) {
-  return (
-    <div
-      style={{
-        flex: 1,
-        margin: "4px 12px 12px",
-        border: "1px dashed #252D42",
-        borderRadius: 10,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        textAlign: "center",
-        color: "#374151",
-        fontSize: 11,
-        lineHeight: 1.7,
-        padding: 16,
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
 function AdSenseUnit() {
-  const insRef = useRef(null);
-
   useEffect(() => {
-    if (!CONFIG.adsenseClient || !CONFIG.adsenseSlot) return;
     // Load the AdSense loader once per page
     const src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${CONFIG.adsenseClient}`;
     if (!document.querySelector(`script[src="${src}"]`)) {
@@ -68,24 +47,13 @@ function AdSenseUnit() {
     try {
       (window.adsbygoogle = window.adsbygoogle || []).push({});
     } catch {
-      // AdSense not ready / blocked — placeholder area simply stays empty
+      // AdSense not ready / blocked — the slot simply stays empty
     }
   }, []);
-
-  if (!CONFIG.adsenseClient || !CONFIG.adsenseSlot) {
-    return (
-      <Placeholder>
-        Ad space
-        <br />
-        Set adsenseClient + adsenseSlot in src/config.js
-      </Placeholder>
-    );
-  }
 
   return (
     <div style={{ flex: 1, margin: "4px 12px 12px", minHeight: 0, overflow: "hidden" }}>
       <ins
-        ref={insRef}
         className="adsbygoogle"
         style={{ display: "block", width: "100%", height: "100%" }}
         data-ad-client={CONFIG.adsenseClient}
@@ -97,32 +65,12 @@ function AdSenseUnit() {
   );
 }
 
-// The ad section exists only once both IDs are configured. Until then the rail
-// is the visitor map alone: an empty "Ad space" box with set-up instructions
-// looked like an unfinished site on the one page AdSense had just reviewed.
-const adsConfigured = Boolean(CONFIG.adsenseClient && CONFIG.adsenseSlot);
-
 export default function AdRail() {
+  if (!adsConfigured) return null;
   return (
     <aside style={railStyle}>
-      {adsConfigured && (
-        <div style={{ flex: "1 1 62%", display: "flex", flexDirection: "column", minHeight: 0 }}>
-          <div style={labelStyle}>SPONSORED</div>
-          <AdSenseUnit />
-        </div>
-      )}
-      <div
-        style={{
-          flex: adsConfigured ? "1 1 38%" : "1 1 100%",
-          display: "flex",
-          flexDirection: "column",
-          minHeight: 0,
-          borderTop: adsConfigured ? "1px solid #252D42" : "none",
-        }}
-      >
-        <div style={labelStyle}>VISITORS AROUND THE WORLD</div>
-        <VisitorMap Placeholder={Placeholder} />
-      </div>
+      <div style={labelStyle}>SPONSORED</div>
+      <AdSenseUnit />
     </aside>
   );
 }

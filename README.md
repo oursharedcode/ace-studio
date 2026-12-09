@@ -87,7 +87,8 @@ can hold several groups, each with its own sub-heading; Context does.
   packed into a `.zip`.
 - Three themes.
 - Health score and hallucination badge. Both read the Prompt layer only.
-- Right rail: an AdSense slot (hidden until IDs are set) and the visitor map.
+- The visitor map, in a small card beside the opening paragraph of the prose.
+  The ad rail on the right appears only once AdSense IDs are set.
 
 Saved work is kept under `ace_studio_*` keys in `localStorage`. Prompt
 Engineering Studio uses `prompt_studio_*` keys on the same origin, so the two
@@ -122,14 +123,17 @@ redeploy the Worker.
 | `adsenseSlot`     | Slot ID of a vertical display unit. Empty until then.              |
 | `visitorStatsUrl` | The visitor-counter Worker shared with Prompt Engineering Studio.  |
 
-The ad rail renders nothing until both AdSense values are set. Both studios
-post to the same Worker, so there is one visitor tally for the two pages.
+The ad rail renders nothing until both AdSense values are set, and until then
+the studio takes the full width. With both set, the rail takes the right third
+again. Both studios post to the same Worker, so there is one visitor tally for
+the two pages.
 
 ## Written content
 
 [`index.html`](./index.html) carries static prose under `<div id="root">`
-describing the eight layers. React owns `#root` and nothing else, so the prose
-is there with JavaScript off. Its styles are in
+describing the eight layers. React owns `#root` and the empty `#visitors` box
+that holds the visitor map, and nothing else, so the prose is there with
+JavaScript off. Its styles are in
 [`src/page-notes.css`](./src/page-notes.css).
 
 Two build traps, both met in Prompt Engineering Studio:

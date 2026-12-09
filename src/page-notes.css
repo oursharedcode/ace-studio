@@ -13,6 +13,7 @@
   line-height: 1.7;
   border-top: 1px solid #252d42;
   padding: 4rem 1.5rem 5rem;
+  position: relative;
 }
 .page-notes > * { max-width: 44rem; margin-left: auto; margin-right: auto; }
 .page-notes h1 {
@@ -29,7 +30,8 @@
   margin: 2.75rem 0 0.75rem;
 }
 .page-notes p { margin: 0 0 1.15rem; }
-.page-notes ul { margin: 0 0 1.15rem; padding-left: 1.15rem; }
+.page-notes ul,
+.page-notes ol { margin: 0 0 1.15rem; padding-left: 1.15rem; }
 .page-notes li { margin: 0 0 0.85rem; }
 .page-notes strong { color: #eef1f6; }
 .page-notes code {
@@ -38,6 +40,21 @@
   color: #d7c9ff;
 }
 .page-notes a { color: #b39dff; }
+/* The visitor map: an empty box in index.html that React fills
+   (src/main.jsx mounts src/VisitorMap.jsx into it). On a wide screen it sits
+   in the empty space right of the text column, level with the heading; on a
+   narrower one it follows the opening paragraph. */
+.page-notes > .visitors { max-width: 22rem; margin: 0 0 1.15rem; }
+@media (min-width: 74rem) {
+  .page-notes > .visitors {
+    position: absolute;
+    top: 4rem;
+    left: 45.5rem; /* 1.5rem of padding + the 44rem text column */
+    right: 1.5rem;
+    width: 22rem;
+    margin: 0 auto;
+  }
+}
 .page-notes footer {
   margin-top: 3rem;
   padding-top: 1.5rem;

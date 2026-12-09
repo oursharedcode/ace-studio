@@ -14,11 +14,12 @@
       href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎛️</text></svg>"
     />
     <!--
-      The prose under #root is static on purpose. React owns #root and nothing
-      else, so this survives every render, and a reader with JavaScript off, or
-      a crawler that does not execute it, still gets the whole page. The
-      stylesheet is a linked file because an inline <style> block in an HTML
-      entry is a known way to break a Vite 5 build.
+      The prose under #root is static on purpose. React owns #root and the
+      empty #visitors box (the visitor map, mounted by src/main.jsx) and
+      nothing else, so the prose survives every render, and a reader with
+      JavaScript off, or a crawler that does not execute it, still gets the
+      whole page. The stylesheet is a linked file because an inline <style>
+      block in an HTML entry is a known way to break a Vite 5 build.
     -->
     <link rel="stylesheet" href="./src/page-notes.css" />
   </head>
@@ -43,6 +44,8 @@
         >, which covers the first of those, and it adds seven more layers of
         templates down the left side.
       </p>
+
+      <div id="visitors" class="visitors"></div>
 
       <h2>The eight layers</h2>
 

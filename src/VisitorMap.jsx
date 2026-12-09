@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { CONFIG } from "./config";
 
 // ─── Visitors around the world ───────────────────────────────────────────────
-// Counts come from the Cloudflare Worker in deploy/visitor-stats-worker.js;
+// A small card in the prose under the studio, beside the opening paragraph.
+// src/main.jsx mounts it into <div id="visitors"> in index.html, and
+// src/page-notes.css places and sizes that box. Counts come from the Worker
+// of Prompt Engineering Studio (deploy/visitor-stats-worker.js in that repo);
 // the map is a Google Charts GeoChart (free, no API key) fed with ISO country
 // codes, so nothing here needs a geocoding round-trip.
 
@@ -60,6 +63,56 @@ function markCounted() {
   }
 }
 
+const cardStyle = {
+  display: "flex",
+  flexDirection: "column",
+  gap: 6,
+  padding: "8px 12px 10px",
+  background: "#0C101E",
+  border: "1px solid #252D42",
+  borderRadius: 12,
+  fontFamily: "'IBM Plex Mono', 'Fira Code', monospace",
+  lineHeight: "normal",
+};
+
+const labelStyle = {
+  fontSize: 9,
+  fontWeight: 700,
+  letterSpacing: 1.5,
+  color: "#374151",
+  userSelect: "none",
+};
+
+// The map's box. Placeholders take the same shape, so the card keeps its size
+// when the tally arrives.
+const mapBoxStyle = {
+  position: "relative",
+  aspectRatio: "16 / 10",
+  borderRadius: 10,
+  overflow: "hidden",
+};
+
+function Placeholder({ children }) {
+  return (
+    <div
+      style={{
+        ...mapBoxStyle,
+        border: "1px dashed #252D42",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        textAlign: "center",
+        color: "#374151",
+        fontSize: 11,
+        lineHeight: 1.7,
+        padding: 16,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
 function GeoChart({ countries }) {
   const hostRef = useRef(null);
   const chartRef = useRef(null);
@@ -101,74 +154,26 @@ function GeoChart({ countries }) {
     };
   }, [countries]);
 
-  return <div ref={hostRef} style={{ width: "100%", height: "100%" }} />;
+  return <div ref={hostRef} style={{ position: "absolute", inset: 0 }} />;
 }
 
-// Below this many total visits the rail shows the shaded map and a plain label
+// Below this many total visits the card shows the shaded map and a plain label
 // instead of the tally. A page that advertises "11 visitors" is making the case
 // against itself; counting continues regardless, so nothing is lost by waiting.
 const REVEAL_AT = 250;
 
-export default function VisitorMap({ Placeholder }) {
-  const [stats, setStats] = useState(null);
-  const [failed, setFailed] = useState(false);
-
-  useEffect(() => {
-    const base = CONFIG.visitorStatsUrl?.replace(/\/$/, "");
-    if (!base) return;
-    const counted = sessionFlag();
-    const controller = new AbortController();
-
-    fetch(`${base}/${counted ? "stats" : "hit"}`, {
-      method: counted ? "GET" : "POST",
-      signal: controller.signal,
-    })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
-      .then((data) => {
-        if (!counted) markCounted();
-        setStats(data);
-      })
-      .catch((e) => {
-        if (e.name !== "AbortError") setFailed(true);
-      });
-
-    return () => controller.abort();
-  }, []);
-
-  if (!CONFIG.visitorStatsUrl) {
-    return (
-      <Placeholder>
-        Visitor map
-        <br />
-        Set visitorStatsUrl in src/config.js
-      </Placeholder>
-    );
-  }
-
-  if (failed) return <Placeholder>Visitor stats unavailable</Placeholder>;
-  if (!stats) return <Placeholder>Loading visitors…</Placeholder>;
-
+function Tally({ stats }) {
   const top = stats.countries.slice(0, 6);
   const revealed = stats.total >= REVEAL_AT;
 
   return (
-    <div
-      style={{
-        flex: 1,
-        margin: "4px 12px 12px",
-        minHeight: 0,
-        display: "flex",
-        flexDirection: "column",
-        gap: 6,
-      }}
-    >
-      <div style={{ flex: "1 1 auto", minHeight: 90, overflow: "hidden", borderRadius: 10 }}>
+    <>
+      <div style={mapBoxStyle}>
         <GeoChart countries={stats.countries} />
       </div>
 
       <div
         style={{
-          flexShrink: 0,
           fontSize: 10,
           color: "#6B7280",
           letterSpacing: 0.5,
@@ -189,7 +194,7 @@ export default function VisitorMap({ Placeholder }) {
       </div>
 
       {revealed && (
-        <div style={{ flexShrink: 0, overflowY: "auto", maxHeight: 108 }}>
+        <div>
           {top.map((c) => (
             <div
               key={c.code}
@@ -219,6 +224,57 @@ export default function VisitorMap({ Placeholder }) {
           ))}
         </div>
       )}
+    </>
+  );
+}
+
+export default function VisitorMap() {
+  const [stats, setStats] = useState(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    const base = CONFIG.visitorStatsUrl?.replace(/\/$/, "");
+    if (!base) return;
+    const counted = sessionFlag();
+    const controller = new AbortController();
+
+    fetch(`${base}/${counted ? "stats" : "hit"}`, {
+      method: counted ? "GET" : "POST",
+      signal: controller.signal,
+    })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
+      .then((data) => {
+        if (!counted) markCounted();
+        setStats(data);
+      })
+      .catch((e) => {
+        if (e.name !== "AbortError") setFailed(true);
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  let body;
+  if (!CONFIG.visitorStatsUrl) {
+    body = (
+      <Placeholder>
+        Visitor map
+        <br />
+        Set visitorStatsUrl in src/config.js
+      </Placeholder>
+    );
+  } else if (failed) {
+    body = <Placeholder>Visitor stats unavailable</Placeholder>;
+  } else if (!stats) {
+    body = <Placeholder>Loading visitors…</Placeholder>;
+  } else {
+    body = <Tally stats={stats} />;
+  }
+
+  return (
+    <div style={cardStyle}>
+      <div style={labelStyle}>VISITORS AROUND THE WORLD</div>
+      {body}
     </div>
   );
 }
